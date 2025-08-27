@@ -1,4 +1,4 @@
-package tests.spribe.controllers;
+package tests.spribe.services;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,6 +15,6 @@ public class AddBookingResponse {
     private Long bookingId;
     private int unitId;
     private String userName;
-    private Date startTimestamp;
-    private Date endTimestamp;
+    private Date start;
+    private Date end;
 }

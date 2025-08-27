@@ -1,30 +1,32 @@
 package tests.spribe.controllers;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tests.spribe.services.*;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/booking")
 public class BookingController {
 
-    @GetMapping
-    public String hello() {
-        return "hello";
-    }
+    private final BookingService bookingService;
 
     @PostMapping
-    public ResponseEntity<AddBookingResponse>  addBooking(@RequestBody AddBookingRequest addBookingRequest) {
-        // TODO
-        final AddBookingResponse addBookingResponse = new AddBookingResponse();
-        return ResponseEntity.ok(addBookingResponse);
+    public ResponseEntity<AddBookingResponse> addBooking(@RequestBody AddBookingRequest addBookingRequest) {
+        final AddBookingResponse result = bookingService.addBooking(addBookingRequest);
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/select")
+    public ResponseEntity<SelectUnitsResponse> selectUnits(@RequestBody SelectUnitsRequest selectUnitsRequest) {
+        final SelectUnitsResponse selectUnitsResponse = bookingService.selectUnits(selectUnitsRequest);
+        return ResponseEntity.ok(selectUnitsResponse);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> cancelBooking(@PathVariable Long id) {
-        // TODO
+        bookingService.deleteBooking(id);
         return ResponseEntity.ok().build();
     }
 }
