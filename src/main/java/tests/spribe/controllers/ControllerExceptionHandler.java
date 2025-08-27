@@ -4,13 +4,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import tests.spribe.services.AlreadyBookedException;
 
 @RestControllerAdvice
-public class BookingControllerExceptionHandler {
+public class ControllerExceptionHandler {
 
-    @ExceptionHandler(AlreadyBookedException.class)
-    public ResponseEntity<?> handleAlreadyBookedException(AlreadyBookedException e) {
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<?> handleException(Exception e) {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(e.getMessage());

@@ -5,26 +5,31 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tests.spribe.services.*;
 
+import java.util.Optional;
+
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/booking")
 public class BookingController {
 
     private final BookingService bookingService;
 
-    @PostMapping
-    public ResponseEntity<AddBookingResponse> addBooking(@RequestBody AddBookingRequest addBookingRequest) {
-        final AddBookingResponse result = bookingService.addBooking(addBookingRequest);
-        return ResponseEntity.ok(result);
+    @PostMapping("/unit")
+    public ResponseEntity<AddUnitResponse> addUnit(@RequestBody AddUnitRequest addUnitRequest) {
+        return ResponseEntity.ok(bookingService.addUnit(addUnitRequest));
     }
 
-    @PostMapping("/select")
-    public ResponseEntity<SelectUnitsResponse> selectUnits(@RequestBody SelectUnitsRequest selectUnitsRequest) {
-        final SelectUnitsResponse selectUnitsResponse = bookingService.selectUnits(selectUnitsRequest);
-        return ResponseEntity.ok(selectUnitsResponse);
+
+    @PostMapping("/unit/selectFree")
+    public ResponseEntity<SelectUnitsResponse> selectFreeUnits(@RequestBody SelectUnitsRequest selectUnitsRequest) {
+        return ResponseEntity.ok(bookingService.selectUnits(selectUnitsRequest));
     }
 
-    @DeleteMapping("/{id}")
+    @PostMapping("/booking")
+    public ResponseEntity<Optional<AddBookingResponse>> addBooking(@RequestBody AddBookingRequest addBookingRequest) {
+        return ResponseEntity.ok(bookingService.addBooking(addBookingRequest));
+    }
+
+    @DeleteMapping("/booking/{id}")
     public ResponseEntity<?> cancelBooking(@PathVariable Long id) {
         bookingService.deleteBooking(id);
         return ResponseEntity.ok().build();
@@ -59,5 +64,23 @@ public class UserRepository {
         jdbc.update("INSERT INTO users(name) VALUES (?)", name);
     }
 }
+
+
+NamedParameterJdbcTemplate namedTemplate = new NamedParameterJdbcTemplate(jdbcTemplate);
+
+List<Long> ids = List.of(1L, 2L, 3L);
+
+String sql = "SELECT * FROM users WHERE id IN (:ids)";
+
+List<User> users = namedTemplate.query(
+    sql,
+    Map.of("ids", ids),
+    new BeanPropertyRowMapper<>(User.class)
+);
+
+spring:
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: UTC
 
  */

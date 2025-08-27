@@ -5,4 +5,4 @@ JSON=$(printf '{"dateFrom":"%s","dateTo":"%s","priceFrom":%d,"priceTo":%d,"type"
 curl -X POST \
   -H "Content-Type: application/json" \
   -d "$JSON" \
-  http://localhost:9080/booking/select
+  http://localhost:9080/unit/selectFree

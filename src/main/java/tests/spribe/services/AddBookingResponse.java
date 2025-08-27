@@ -17,4 +17,5 @@ public class AddBookingResponse {
     private String userName;
     private Date start;
     private Date end;
+    private Date added;
 }
