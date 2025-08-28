@@ -12,7 +12,6 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AddUnitResponse {
-    private Long id;
     private String unitName;
     private String description;
     private int floor;

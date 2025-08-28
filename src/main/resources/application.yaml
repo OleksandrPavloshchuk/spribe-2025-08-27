@@ -1,0 +1,11 @@
+server:
+  port: 9080
+
+logging:
+  level:
+    liquibase: DEBUG
+    org:
+      springframework:
+        boot:
+          autoconfigure:
+            liquibase: DEBUG

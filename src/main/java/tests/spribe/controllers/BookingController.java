@@ -1,30 +1,50 @@
 package tests.spribe.controllers;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tests.spribe.services.booking.AddBookingRequest;
 import tests.spribe.services.booking.AddBookingResponse;
 import tests.spribe.services.booking.BookingService;
 
-import java.util.Optional;
-
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/booking")
 public class BookingController {
 
+    private static final String MESSAGE_HEADER = "X-Message";
+
     private final BookingService bookingService;
 
     @PostMapping
-    public ResponseEntity<Optional<AddBookingResponse>> addBooking(@RequestBody AddBookingRequest addBookingRequest) {
-        return ResponseEntity.ok(bookingService.addBooking(addBookingRequest));
+    public ResponseEntity<?> addBooking(@RequestBody AddBookingRequest addBookingRequest) {
+        return bookingService.addBooking(addBookingRequest)
+                .map(this::addBookingOK)
+                .orElseGet(this::addBookingConflict);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> cancelBooking(@PathVariable Long id) {
+    public ResponseEntity<Void> cancelBooking(@PathVariable Long id) {
         bookingService.deleteBooking(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .header(MESSAGE_HEADER, "Booking is deleted")
+                .build();
+    }
+
+    private ResponseEntity<AddBookingResponse> addBookingOK(AddBookingResponse addBookingResponse) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .header("Location", "/booking/" + addBookingResponse.getId())
+                .body(addBookingResponse);
+    }
+
+    private ResponseEntity<AddBookingResponse> addBookingConflict() {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .header(MESSAGE_HEADER, "Unit is busy")
+                .build();
     }
 }
 

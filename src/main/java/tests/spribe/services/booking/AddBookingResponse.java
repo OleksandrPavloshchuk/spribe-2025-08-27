@@ -12,8 +12,8 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AddBookingResponse {
-    private Long bookingId;
-    private int unitId;
+    private Long id;
+    private String unitName;
     private String userName;
     private Date start;
     private Date end;

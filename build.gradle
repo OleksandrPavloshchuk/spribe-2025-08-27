@@ -29,6 +29,7 @@ bootJar {
 dependencies {
 	// This started is used for unblocking Netty
 	implementation 'org.springframework.boot:spring-boot-starter-webflux'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
 	implementation 'org.liquibase:liquibase-core'
 	implementation 'org.postgresql:postgresql'

@@ -12,7 +12,7 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AddBookingRequest {
-    private int unitId;
+    private String unitName;
     private String userName;
     private Date start;
     private Date end;
