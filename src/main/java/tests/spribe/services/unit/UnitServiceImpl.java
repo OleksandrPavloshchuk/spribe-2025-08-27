@@ -2,6 +2,7 @@ package tests.spribe.services.unit;
 
 import lombok.AllArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -14,6 +15,7 @@ public class UnitServiceImpl implements UnitService {
 
     private final JdbcTemplate jdbcTemplate;
     private final PlatformTransactionManager transactionManager;
+    private final NamedParameterJdbcTemplate namedParamTemplate;
 
     @Override
     public AddUnitResponse addUnit(AddUnitRequest addUnitRequest) {
@@ -53,25 +55,3 @@ public class UnitServiceImpl implements UnitService {
         return result;
     }
 }
-
-/*
-    public List<String> findAllNames() {
-        return jdbc.query(
-                "SELECT name FROM users",
-                (rs, rowNum) -> rs.getString("name")
-        );
-    }
-
-NamedParameterJdbcTemplate namedTemplate = new NamedParameterJdbcTemplate(jdbcTemplate);
-
-List<Long> ids = List.of(1L, 2L, 3L);
-
-String sql = "SELECT * FROM users WHERE id IN (:ids)";
-
-List<User> users = namedTemplate.query(
-    sql,
-    Map.of("ids", ids),
-    new BeanPropertyRowMapper<>(User.class)
-);
-
- */

@@ -14,6 +14,6 @@ import java.util.Date;
 public class AddBookingRequest {
     private String unitName;
     private String userName;
-    private Date start;
-    private Date end;
+    private Date started;
+    private Date ended;
 }

@@ -1,10 +1,8 @@
-package tests.spribe.services;
+package tests.spribe.services.unit;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
-import tests.spribe.services.unit.RandomUnitGenerator;
-import tests.spribe.services.unit.UnitService;
 
 @Component
 @RequiredArgsConstructor

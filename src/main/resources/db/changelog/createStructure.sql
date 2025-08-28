@@ -23,3 +23,16 @@ CREATE TABLE units
     -- Look at table users
     PRIMARY KEY (name)
 );
+
+CREATE TABLE bookings
+(
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    username VARCHAR(64) NOT NULL,
+    unitname VARCHAR(128) NOT NULL,
+    started TIMESTAMP NOT NULL,
+    ended TIMESTAMP NOT NULL,
+    added TIMESTAMP NOT NULL,
+    CONSTRAINT fk_users FOREIGN KEY (username) REFERENCES users(name),
+    CONSTRAINT fk_units FOREIGN KEY (unitname) REFERENCES units(name),
+    CONSTRAINT chk_dates CHECK ( added < started AND started < ended )
+);

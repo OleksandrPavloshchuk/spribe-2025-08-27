@@ -19,7 +19,7 @@ public class GetBookingResponse {
     private Long id;
     private String unitName;
     private String userName;
-    private Date start;
-    private Date end;
+    private Date started;
+    private Date ended;
     private Date added;
 }
