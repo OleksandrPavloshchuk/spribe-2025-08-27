@@ -3,12 +3,12 @@ server:
 
 logging:
   level:
-    liquibase: DEBUG
+    liquibase: INFO
     org:
       springframework:
         boot:
           autoconfigure:
-            liquibase: DEBUG
+            liquibase: INFO
 
 spring:
   jackson:
