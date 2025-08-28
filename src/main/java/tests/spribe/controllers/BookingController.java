@@ -5,10 +5,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import tests.spribe.services.booking.AddBookingRequest;
-import tests.spribe.services.booking.AddBookingResponse;
+import tests.spribe.dto.booking.AddBookingRequest;
+import tests.spribe.dto.booking.AddBookingResponse;
 import tests.spribe.services.booking.BookingService;
-import tests.spribe.services.booking.GetBookingResponse;
+import tests.spribe.dto.booking.GetBookingResponse;
 
 @RestController
 @RequiredArgsConstructor

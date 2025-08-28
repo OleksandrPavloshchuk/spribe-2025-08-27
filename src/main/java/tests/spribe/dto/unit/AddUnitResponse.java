@@ -1,9 +1,10 @@
-package tests.spribe.services.unit;
+package tests.spribe.dto.unit;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import tests.spribe.services.unit.UnitType;
 
 import java.math.BigDecimal;
 
@@ -11,9 +12,8 @@ import java.math.BigDecimal;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class SelectUnitsResponseItem {
-    private Long id;
-    private String unitName;
+public class AddUnitResponse {
+    private String name;
     private String description;
     private int floor;
     private int roomsCount;

@@ -1,4 +1,4 @@
-package tests.spribe.services.booking;
+package tests.spribe.dto.booking;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -1,4 +1,4 @@
-package tests.spribe.services.unit;
+package tests.spribe.dto.unit;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
