@@ -19,5 +19,5 @@ public class SelectUnitsRequest {
     private Date dateTo;
     private BigDecimal priceFrom;
     private BigDecimal priceTo;
-    private Set<UnitType> unitType;
+    private Set<UnitType> unitTypes;
 }

@@ -14,7 +14,6 @@ import tests.spribe.services.unit.UnitType;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -41,7 +40,7 @@ public class UnitRepositoryImpl implements UnitRepository {
                     addUnitRequest.getPrice()
             );
             transactionManager.commit(transactionStatus);
-            return createResponse(addUnitRequest);
+            return createAddBookingResponse(addUnitRequest);
         } catch (Exception ex) {
             transactionManager.rollback(transactionStatus);
             throw ex;
@@ -53,17 +52,18 @@ public class UnitRepositoryImpl implements UnitRepository {
         final SelectUnitsResponse result = new SelectUnitsResponse();
 
         final String sql = "SELECT name, description, floor, rooms_count, price, type FROM units "
-                + "WHERE type in (:type) "
-                + "AND (:priceFrom IS NULL OR price > :priceFrom) "
-                + "AND (:priceTo IS NULL OR price < :priceTo) "
-                + "AND (:dateFrom IS NULL) "
-                + "AND (:dateTo IS NULL) ";
+                + " WHERE type in (:type) "
+                + " AND (:priceFrom IS NULL OR price > :priceFrom) "
+                + " AND (:priceTo IS NULL OR price < :priceTo) "
+                + " AND (:dateFrom IS NULL OR name IN (select unitname from bookings where ended < :dateFrom)) "
+                + " AND (:dateTo IS NULL OR name IN (select unitname from bookings where started > :dateTo)) ";
         result.setUnits(namedParamTemplate.query(sql,
                 Map.of(
                         "type", getUnitTypes(selectUnitsRequest),
                         "priceFrom", selectUnitsRequest.getPriceFrom(),
-                        "priceTo", selectUnitsRequest.getPriceTo()
-                        // TODO create criteria for dateFrom and dateTo
+                        "priceTo", selectUnitsRequest.getPriceTo(),
+                        "dateFrom", selectUnitsRequest.getDateFrom(),
+                        "dateTo", selectUnitsRequest.getDateTo()
                 ),
                 (resultSet, rowNum) -> createSelectUnitsResponseItem(resultSet)
         ));
@@ -71,12 +71,12 @@ public class UnitRepositoryImpl implements UnitRepository {
     }
 
     private Set<UnitType> getUnitTypes(SelectUnitsRequest selectUnitsRequest) {
-        return selectUnitsRequest.getUnitType().isEmpty()
+        return selectUnitsRequest.getUnitTypes().isEmpty()
                 ? Arrays.stream(UnitType.values()).collect(Collectors.toSet())
-                : selectUnitsRequest.getUnitType();
+                : selectUnitsRequest.getUnitTypes();
     }
 
-    private AddUnitResponse createResponse(AddUnitRequest addUnitRequest) {
+    private AddUnitResponse createAddBookingResponse(AddUnitRequest addUnitRequest) {
         final AddUnitResponse result = new AddUnitResponse();
         result.setName(addUnitRequest.getName());
         result.setDescription(addUnitRequest.getDescription());
