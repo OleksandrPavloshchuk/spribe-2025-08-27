@@ -16,6 +16,12 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    public Optional<GetBookingResponse> getBooking(Long id) {
+        // TODO
+        return Optional.empty();
+    }
+
+    @Override
     public void deleteBooking(Long id) {
         // TODO
     }

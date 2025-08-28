@@ -3,3 +3,4 @@
 _Started: August 27, 2025_<br>
 _Finished: ???_<br>
 
+Look at the comments in code in order to understand my decisions, please.

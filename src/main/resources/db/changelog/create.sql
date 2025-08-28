@@ -20,5 +20,6 @@ CREATE TABLE unit
     rooms_count INTEGER NOT NULL,
     type VARCHAR(64) NOT NULL,
     price DECIMAL(5,2) NOT NULL,
+    -- Look at table users
     PRIMARY KEY (name)
 );
