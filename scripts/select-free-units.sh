@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -x
+
 JSON=$(printf '{"dateFrom":"%s","dateTo":"%s","priceFrom":%d,"priceTo":%d,"type":[]}' "$1" "$2" "$3" "$4")
 
 curl -X POST \

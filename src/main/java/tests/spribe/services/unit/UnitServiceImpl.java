@@ -7,7 +7,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
-import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 @AllArgsConstructor
@@ -26,18 +25,11 @@ public class UnitServiceImpl implements UnitService {
                     addUnitRequest.getDescription(),
                     addUnitRequest.getFloor(),
                     addUnitRequest.getRoomsCount(),
-                    addUnitRequest.getType(),
+                    addUnitRequest.getType().name(),
                     addUnitRequest.getPrice()
             );
             transactionManager.commit(transactionStatus);
-            final AddUnitResponse result = new AddUnitResponse();
-            result.setName(addUnitRequest.getName());
-            result.setDescription(addUnitRequest.getDescription());
-            result.setFloor(addUnitRequest.getFloor());
-            result.setRoomsCount(addUnitRequest.getRoomsCount());
-            result.setType(addUnitRequest.getType());
-            result.setPrice(addUnitRequest.getPrice());
-            return result;
+            return createResponse(addUnitRequest);
         } catch (Exception ex) {
             transactionManager.rollback(transactionStatus);
             throw ex;
@@ -48,6 +40,17 @@ public class UnitServiceImpl implements UnitService {
     public SelectUnitsResponse selectUnits(SelectUnitsRequest selectUnitsRequest) {
         // TODO
         return new SelectUnitsResponse();
+    }
+
+    private AddUnitResponse createResponse(AddUnitRequest addUnitRequest) {
+        final AddUnitResponse result = new AddUnitResponse();
+        result.setName(addUnitRequest.getName());
+        result.setDescription(addUnitRequest.getDescription());
+        result.setFloor(addUnitRequest.getFloor());
+        result.setRoomsCount(addUnitRequest.getRoomsCount());
+        result.setType(addUnitRequest.getType());
+        result.setPrice(addUnitRequest.getPrice());
+        return result;
     }
 }
 

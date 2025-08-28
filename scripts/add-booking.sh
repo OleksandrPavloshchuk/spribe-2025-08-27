@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -x
+
 JSON=$(printf '{"unitId":%d,"userName":"%s","start":"%s", "end":"%s"}' "$1" "$2" "$3" "$4")
 
 curl -X POST \
