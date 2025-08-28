@@ -1,4 +1,4 @@
-package tests.spribe.services;
+package tests.spribe.services.booking;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,9 +11,11 @@ import java.util.Date;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class AddBookingRequest {
+public class AddBookingResponse {
+    private Long bookingId;
     private int unitId;
     private String userName;
     private Date start;
     private Date end;
+    private Date added;
 }

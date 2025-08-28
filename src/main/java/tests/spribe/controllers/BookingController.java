@@ -3,33 +3,25 @@ package tests.spribe.controllers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import tests.spribe.services.*;
+import tests.spribe.services.booking.AddBookingRequest;
+import tests.spribe.services.booking.AddBookingResponse;
+import tests.spribe.services.booking.BookingService;
 
 import java.util.Optional;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/booking")
 public class BookingController {
 
     private final BookingService bookingService;
 
-    @PostMapping("/unit")
-    public ResponseEntity<AddUnitResponse> addUnit(@RequestBody AddUnitRequest addUnitRequest) {
-        return ResponseEntity.ok(bookingService.addUnit(addUnitRequest));
-    }
-
-
-    @PostMapping("/unit/selectFree")
-    public ResponseEntity<SelectUnitsResponse> selectFreeUnits(@RequestBody SelectUnitsRequest selectUnitsRequest) {
-        return ResponseEntity.ok(bookingService.selectUnits(selectUnitsRequest));
-    }
-
-    @PostMapping("/booking")
+    @PostMapping
     public ResponseEntity<Optional<AddBookingResponse>> addBooking(@RequestBody AddBookingRequest addBookingRequest) {
         return ResponseEntity.ok(bookingService.addBooking(addBookingRequest));
     }
 
-    @DeleteMapping("/booking/{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<?> cancelBooking(@PathVariable Long id) {
         bookingService.deleteBooking(id);
         return ResponseEntity.ok().build();

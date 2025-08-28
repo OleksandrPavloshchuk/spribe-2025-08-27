@@ -1,23 +1,11 @@
-package tests.spribe.services;
+package tests.spribe.services.unit;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 @AllArgsConstructor
-public class BookingServiceImpl implements BookingService {
-    @Override
-    public Optional<AddBookingResponse> addBooking(AddBookingRequest addBookingRequest) {
-        // TODO
-        return Optional.of(new AddBookingResponse());
-    }
-
-    @Override
-    public void deleteBooking(Long id) {
-        // TODO
-    }
+public class UnitServiceImpl implements UnitService {
 
     @Override
     public AddUnitResponse addUnit(AddUnitRequest addUnitRequest) {

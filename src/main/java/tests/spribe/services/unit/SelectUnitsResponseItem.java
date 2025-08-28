@@ -1,4 +1,4 @@
-package tests.spribe.services;
+package tests.spribe.services.unit;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,7 +11,8 @@ import java.math.BigDecimal;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class AddUnitRequest {
+public class SelectUnitsResponseItem {
+    private Long id;
     private String unitName;
     private String description;
     private int floor;
