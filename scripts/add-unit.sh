@@ -1,6 +1,6 @@
 #!/bin/bash
 
-JSON=$(printf '{"unitName":"%s","description":"%s","floor":%d, "roomCount":%d, "type":"%s", "price":%f}' "$1" "$2" "$3" "$4" "$5" "$6")
+JSON=$(printf '{"name":"%s","description":"%s","floor":%d, "roomCount":%d, "type":"%s", "price":%f}' "$1" "$2" "$3" "$4" "$5" "$6")
 
 curl -X POST \
   -H "Content-Type: application/json" \

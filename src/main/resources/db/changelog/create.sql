@@ -12,7 +12,7 @@ CREATE TABLE users
     PRIMARY KEY (name)
 );
 
-CREATE TABLE unit
+CREATE TABLE units
 (
     name VARCHAR(128) NOT NULL,
     description TEXT,
