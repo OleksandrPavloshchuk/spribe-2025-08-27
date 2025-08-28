@@ -8,10 +8,16 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
-import tests.spribe.dto.unit.AddUnitRequest;
-import tests.spribe.dto.unit.AddUnitResponse;
-import tests.spribe.dto.unit.SelectUnitsRequest;
-import tests.spribe.dto.unit.SelectUnitsResponse;
+import tests.spribe.dto.unit.*;
+import tests.spribe.services.unit.UnitType;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Repository
 @RequiredArgsConstructor
@@ -44,8 +50,30 @@ public class UnitRepositoryImpl implements UnitRepository {
 
     @Override
     public SelectUnitsResponse selectUnits(SelectUnitsRequest selectUnitsRequest) {
-        // TODO
-        return new SelectUnitsResponse();
+        final SelectUnitsResponse result = new SelectUnitsResponse();
+
+        final String sql = "SELECT name, description, floor, rooms_count, price, type FROM units "
+                + "WHERE type in (:type) "
+                + "AND (:priceFrom IS NULL OR price > :priceFrom) "
+                + "AND (:priceTo IS NULL OR price < :priceTo) "
+                + "AND (:dateFrom IS NULL) "
+                + "AND (:dateTo IS NULL) ";
+        result.setUnits(namedParamTemplate.query(sql,
+                Map.of(
+                        "type", getUnitTypes(selectUnitsRequest),
+                        "priceFrom", selectUnitsRequest.getPriceFrom(),
+                        "priceTo", selectUnitsRequest.getPriceTo()
+                        // TODO create criteria for dateFrom and dateTo
+                ),
+                (resultSet, rowNum) -> createSelectUnitsResponseItem(resultSet)
+        ));
+        return result;
+    }
+
+    private Set<UnitType> getUnitTypes(SelectUnitsRequest selectUnitsRequest) {
+        return selectUnitsRequest.getUnitType().isEmpty()
+                ? Arrays.stream(UnitType.values()).collect(Collectors.toSet())
+                : selectUnitsRequest.getUnitType();
     }
 
     private AddUnitResponse createResponse(AddUnitRequest addUnitRequest) {
@@ -57,5 +85,20 @@ public class UnitRepositoryImpl implements UnitRepository {
         result.setType(addUnitRequest.getType());
         result.setPrice(addUnitRequest.getPrice());
         return result;
+    }
+
+    private SelectUnitsResponseItem createSelectUnitsResponseItem(ResultSet resultSet) {
+        try {
+            final SelectUnitsResponseItem result = new SelectUnitsResponseItem();
+            result.setName(resultSet.getString("name"));
+            result.setDescription(resultSet.getString("description"));
+            result.setFloor(resultSet.getInt("floor"));
+            result.setRoomsCount(resultSet.getInt("rooms_count"));
+            result.setPrice(resultSet.getBigDecimal("price"));
+            result.setType(UnitType.valueOf(resultSet.getString("type")));
+            return result;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
