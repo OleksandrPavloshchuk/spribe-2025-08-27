@@ -21,6 +21,8 @@ public class UnitController {
 
     @PostMapping
     public ResponseEntity<AddUnitResponse> addUnit(@RequestBody AddUnitRequest addUnitRequest) {
+        // Response code 201 CREATED is not used here, because getting unit by id is out of scope of this task,
+        // so there is no URI for Location in this case.
         return ResponseEntity.ok(unitService.addUnit(addUnitRequest));
     }
 

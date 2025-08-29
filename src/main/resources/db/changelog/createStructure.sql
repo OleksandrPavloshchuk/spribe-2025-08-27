@@ -43,5 +43,6 @@ CREATE TABLE payments
     username VARCHAR(64) NOT NULL,
     payment_date TIMESTAMP NOT NULL,
     amount DECIMAL(5,2) NOT NULL,
+    CONSTRAINT fk_users FOREIGN KEY (username) REFERENCES users(name),
     CONSTRAINT fk_bookings FOREIGN KEY (id) REFERENCES bookings(id)
 );

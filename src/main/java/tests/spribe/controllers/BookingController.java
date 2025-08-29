@@ -10,6 +10,8 @@ import tests.spribe.dto.booking.AddBookingResponse;
 import tests.spribe.services.booking.BookingService;
 import tests.spribe.dto.booking.GetBookingResponse;
 
+import java.net.URI;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/booking")
@@ -42,8 +44,7 @@ public class BookingController {
 
     private ResponseEntity<AddBookingResponse> addBookingOK(AddBookingResponse addBookingResponse) {
         return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .header(HttpHeaders.LOCATION, "/booking/" + addBookingResponse.getId())
+                .created(URI.create("/booking/" + addBookingResponse.getId()))
                 .body(addBookingResponse);
     }
 

@@ -8,6 +8,7 @@ import tests.spribe.repositories.booking.BookingRepository;
 import tests.spribe.repositories.unit.UnitRepository;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
@@ -35,7 +36,7 @@ public class AmountCalculator {
         final BigDecimal diffInDays = BigDecimal.valueOf(TimeUnit.MILLISECONDS.toDays(diffInMillis));
         return price
                 .multiply(diffInDays)
-                .multiply(BigDecimal.valueOf(tollPercent))
-                .divide(BigDecimal.valueOf(100));
+                .multiply(BigDecimal.valueOf(100 + tollPercent))
+                .divide(BigDecimal.valueOf(100), RoundingMode.CEILING);
     }
 }
