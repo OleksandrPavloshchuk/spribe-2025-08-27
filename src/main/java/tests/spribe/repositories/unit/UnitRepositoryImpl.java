@@ -77,7 +77,7 @@ public class UnitRepositoryImpl implements UnitRepository {
 
     @Override
     public BigDecimal getUnitPrice(String name) {
-        final String sql = "SELECT price FROM units WHERE id = :name";
+        final String sql = "SELECT price FROM units WHERE name = :name";
         return namedParamTemplate.queryForObject(sql,
                 Map.of("name", name),
                 BigDecimal.class);

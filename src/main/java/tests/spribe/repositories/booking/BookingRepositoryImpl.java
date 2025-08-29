@@ -126,8 +126,8 @@ public class BookingRepositoryImpl implements BookingRepository {
         try {
             final GetBookingResponse response = new GetBookingResponse();
             response.setId(rs.getLong("id"));
-            response.setUserName(rs.getString("user_name"));
-            response.setUnitName(rs.getString("unit_name"));
+            response.setUserName(rs.getString("username"));
+            response.setUnitName(rs.getString("unitname"));
             response.setAdded(rs.getTimestamp("added"));
             response.setStarted(rs.getTimestamp("started"));
             response.setEnded(rs.getTimestamp("ended"));

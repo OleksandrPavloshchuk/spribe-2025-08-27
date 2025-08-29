@@ -11,9 +11,14 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 import tests.spribe.dto.payment.AddPaymentRequest;
+import tests.spribe.dto.payment.GetPaymentResponse;
 
 import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Date;
+import java.util.Map;
+import java.util.Optional;
 
 @Repository
 @AllArgsConstructor
@@ -30,10 +35,10 @@ public class PaymentRepositoryImpl implements PaymentRepository {
         final TransactionStatus transactionStatus = transactionManager.getTransaction(transactionDefinition);
         try {
             final Date added = new Date();
-            final String sql = "INSERT INTO payments(id, username, payment_date, amount) VALUES (:id, :userName, NOW(), :started, :amount)";
+            final String sql = "INSERT INTO payments(id, username, payment_date, amount) VALUES (:id, :username, NOW(), :amount)";
             namedParamTemplate.update(sql, new MapSqlParameterSource()
                     .addValue("id", paymentRequest.getBookingId())
-                    .addValue("username", paymentRequest.getUsername())
+                    .addValue("username", paymentRequest.getUserName())
                     .addValue("amount", amount));
             transactionManager.commit(transactionStatus);
         } catch (Exception ex) {
@@ -42,5 +47,27 @@ public class PaymentRepositoryImpl implements PaymentRepository {
             throw ex;
         }
 
+    }
+
+    @Override
+    public Optional<GetPaymentResponse> getPayment(Long id) {
+        final String sql = "SELECT id, username, payment_date, amount FROM payments WHERE id = :id";
+        return namedParamTemplate.query(sql,
+                Map.of("id", id),
+                (resultSet, rowNum) -> createGetPaymentResponse(resultSet)
+        ).stream().findAny();
+    }
+
+    private GetPaymentResponse createGetPaymentResponse(ResultSet rs) {
+        try {
+            final GetPaymentResponse response = new GetPaymentResponse();
+            response.setId(rs.getLong("id"));
+            response.setUserName(rs.getString("username"));
+            response.setPaymentDate(rs.getTimestamp("payment_date"));
+            response.setAmount(rs.getBigDecimal("amount"));
+            return response;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

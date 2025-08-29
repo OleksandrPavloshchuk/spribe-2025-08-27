@@ -10,6 +10,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AddPaymentRequest {
-    private String username;
+    private String userName;
     private Long bookingId;
 }
