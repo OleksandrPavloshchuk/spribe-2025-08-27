@@ -10,7 +10,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
-import tests.spribe.dto.payment.PaymentRequest;
+import tests.spribe.dto.payment.AddPaymentRequest;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -25,12 +25,11 @@ public class PaymentRepositoryImpl implements PaymentRepository {
     private final PlatformTransactionManager transactionManager;
 
     @Override
-    public void addPayment(PaymentRequest paymentRequest, BigDecimal amount) {
+    public void addPayment(AddPaymentRequest paymentRequest, BigDecimal amount) {
         final TransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
         final TransactionStatus transactionStatus = transactionManager.getTransaction(transactionDefinition);
         try {
             final Date added = new Date();
-            final MapSqlParameterSource params = createAddBookingParams(addBookingRequest, added);
             final String sql = "INSERT INTO payments(id, username, payment_date, amount) VALUES (:id, :userName, NOW(), :started, :amount)";
             namedParamTemplate.update(sql, new MapSqlParameterSource()
                     .addValue("id", paymentRequest.getBookingId())

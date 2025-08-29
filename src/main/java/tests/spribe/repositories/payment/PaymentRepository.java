@@ -1,9 +1,9 @@
 package tests.spribe.repositories.payment;
 
-import tests.spribe.dto.payment.PaymentRequest;
+import tests.spribe.dto.payment.AddPaymentRequest;
 
 import java.math.BigDecimal;
 
 public interface PaymentRepository {
-    void addPayment(PaymentRequest paymentRequest, BigDecimal amount);
+    void addPayment(AddPaymentRequest paymentRequest, BigDecimal amount);
 }
