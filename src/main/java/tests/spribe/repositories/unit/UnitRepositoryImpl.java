@@ -55,8 +55,8 @@ public class UnitRepositoryImpl implements UnitRepository {
                 + " WHERE type in (:type) "
                 + " AND (:priceFrom IS NULL OR price > :priceFrom) "
                 + " AND (:priceTo IS NULL OR price < :priceTo) "
-                + " AND (:dateFrom IS NULL OR name IN (select unitname from bookings where ended < :dateFrom)) "
-                + " AND (:dateTo IS NULL OR name IN (select unitname from bookings where started > :dateTo)) ";
+                + " AND (:dateFrom IS NULL OR name NOT IN (select unitname from bookings where ended > :dateFrom)) "
+                + " AND (:dateTo IS NULL OR name NOT IN (select unitname from bookings where started < :dateTo)) ";
         result.setUnits(namedParamTemplate.query(sql,
                 Map.of(
                         "type", getUnitTypes(selectUnitsRequest),
