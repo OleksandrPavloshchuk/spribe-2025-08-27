@@ -43,11 +43,29 @@ public class BookingRepositoryImpl implements BookingRepository {
         final TransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
         final TransactionStatus transactionStatus = transactionManager.getTransaction(transactionDefinition);
         try {
-            final String sql = "DELETE FROM bookings WHERE id=?";
-            jdbcTemplate.update(sql, id);
+            jdbcTemplate.update("DELETE FROM bookings WHERE id=?", id);
             transactionManager.commit(transactionStatus);
         } catch (Exception ex) {
             log.error("Error deletion of booking", ex);
+            transactionManager.rollback(transactionStatus);
+            throw ex;
+        }
+    }
+
+    @Override
+    public void deleteObsoleteBookings(int minutes) {
+        final TransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
+        final TransactionStatus transactionStatus = transactionManager.getTransaction(transactionDefinition);
+        try {
+            final MapSqlParameterSource params = new MapSqlParameterSource()
+                    .addValue("minutes", minutes);
+            final String sql = " DELETE FROM bookings b "
+                + " WHERE added < now() - (:minutes || ' minutes')::interval "
+                    + " AND NOT EXISTS (SELECT 1 FROM payments p WHERE b.id=p.id) ";
+            namedParamTemplate.queryForObject(sql, params, Long.class);
+            transactionManager.commit(transactionStatus);
+        } catch (Exception ex) {
+            log.error("Error deletion of obsolete bookings", ex);
             transactionManager.rollback(transactionStatus);
             throw ex;
         }
@@ -74,7 +92,6 @@ public class BookingRepositoryImpl implements BookingRepository {
             final Date added = new Date();
             final MapSqlParameterSource params = createAddBookingParams(addBookingRequest, added);
             final String sql = "INSERT INTO bookings(username, unitname, added, started, ended) VALUES (:userName, :unitName, :added, :started, :ended) RETURNING id";
-            final NamedParameterJdbcTemplate namedParamTemplate = new NamedParameterJdbcTemplate(jdbcTemplate);
             final Long id = namedParamTemplate.queryForObject(sql, params, Long.class);
             transactionManager.commit(transactionStatus);
             return createAddBookingResponse(addBookingRequest, id, added);

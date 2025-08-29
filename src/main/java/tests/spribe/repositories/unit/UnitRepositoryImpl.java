@@ -11,6 +11,7 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
 import tests.spribe.dto.unit.*;
 import tests.spribe.services.unit.UnitType;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
@@ -55,8 +56,12 @@ public class UnitRepositoryImpl implements UnitRepository {
                 + " WHERE type in (:type) "
                 + " AND (:priceFrom IS NULL OR price > :priceFrom) "
                 + " AND (:priceTo IS NULL OR price < :priceTo) "
-                + " AND (:dateFrom IS NULL OR name NOT IN (select unitname from bookings where ended > :dateFrom)) "
-                + " AND (:dateTo IS NULL OR name NOT IN (select unitname from bookings where started < :dateTo)) ";
+                + " AND NOT EXISTS ( "
+                + " SELECT 1 FROM bookings b "
+                + " WHERE b.unitname = u.name "
+                + " AND (:dateFrom IS NULL OR b.ended > :dateFrom) "
+                + " AND (:dateTo IS NULL OR b.started < :dateTo) "
+                + " )";
         result.setUnits(namedParamTemplate.query(sql,
                 Map.of(
                         "type", getUnitTypes(selectUnitsRequest),
@@ -68,6 +73,14 @@ public class UnitRepositoryImpl implements UnitRepository {
                 (resultSet, rowNum) -> createSelectUnitsResponseItem(resultSet)
         ));
         return result;
+    }
+
+    @Override
+    public BigDecimal getUnitPrice(String name) {
+        final String sql = "SELECT price FROM units WHERE id = :name";
+        return namedParamTemplate.queryForObject(sql,
+                Map.of("name", name),
+                BigDecimal.class);
     }
 
     private Set<UnitType> getUnitTypes(SelectUnitsRequest selectUnitsRequest) {

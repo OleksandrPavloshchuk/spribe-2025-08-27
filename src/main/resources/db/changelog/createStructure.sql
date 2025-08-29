@@ -34,3 +34,14 @@ CREATE TABLE bookings
     CONSTRAINT fk_units FOREIGN KEY (unitname) REFERENCES units(name),
     CONSTRAINT chk_dates CHECK ( added < started AND started < ended )
 );
+
+CREATE TABLE payments
+(
+    -- This ID coincides with the booking ID
+    id INTEGER PRIMARY KEY,
+    -- This value may not coincide with booking.username
+    username VARCHAR(64) NOT NULL,
+    payment_date TIMESTAMP NOT NULL,
+    amount DECIMAL(5,2) NOT NULL,
+    CONSTRAINT fk_bookings FOREIGN KEY (id) REFERENCES bookings(id)
+);
