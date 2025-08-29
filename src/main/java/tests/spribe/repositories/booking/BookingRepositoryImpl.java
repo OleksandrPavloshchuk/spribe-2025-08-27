@@ -40,7 +40,17 @@ public class BookingRepositoryImpl implements BookingRepository {
 
     @Override
     public void deleteBooking(Long id) {
-        // TODO
+        final TransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
+        final TransactionStatus transactionStatus = transactionManager.getTransaction(transactionDefinition);
+        try {
+            final String sql = "DELETE FROM bookings WHERE id=?";
+            jdbcTemplate.update(sql, id);
+            transactionManager.commit(transactionStatus);
+        } catch (Exception ex) {
+            log.error("Error deletion of booking", ex);
+            transactionManager.rollback(transactionStatus);
+            throw ex;
+        }
     }
 
     @Override
