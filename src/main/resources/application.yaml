@@ -15,6 +15,12 @@ spring:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: UTC
 
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
 app:
   toll-percent: 15
   obsolete-booking-remove-schedule: 0 */15 * * * *
