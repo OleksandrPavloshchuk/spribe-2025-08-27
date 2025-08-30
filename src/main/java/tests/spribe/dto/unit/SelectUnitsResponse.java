@@ -13,6 +13,8 @@ import java.util.List;
 @Getter
 @Setter
 public class SelectUnitsResponse {
-    @Schema(description = "list of units")
+    @Schema(description = "page with part of list of units")
     private List<SelectUnitsResponseItem> units;
+    @Schema(description = "total number of list of units")
+    private Integer totalCount;
 }

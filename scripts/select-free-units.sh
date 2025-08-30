@@ -2,7 +2,7 @@
 
 set -x
 
-JSON=$(printf '{"dateFrom":"%s","dateTo":"%s","priceFrom":%d,"priceTo":%d,"type":[]}' "$1" "$2" "$3" "$4")
+JSON=$(printf '{"dateFrom":"%s","dateTo":"%s","priceFrom":%d,"priceTo":%d,"unitTypes":[],"offset":0,"limit":10}' "$1" "$2" "$3" "$4")
 
 curl -v \
   -X POST \

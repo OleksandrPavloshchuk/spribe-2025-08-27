@@ -26,4 +26,8 @@ public class SelectUnitsRequest {
     private BigDecimal priceTo;
     @Schema(description = "unit types (empty - select all types)")
     private Set<UnitType> unitTypes;
+    @Schema(description = "offset of page in records")
+    private Integer offset;
+    @Schema(description = "page limit in records")
+    private Integer limit;
 }

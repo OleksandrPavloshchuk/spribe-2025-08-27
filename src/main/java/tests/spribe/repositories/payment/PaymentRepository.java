@@ -1,6 +1,5 @@
 package tests.spribe.repositories.payment;
 
-import tests.spribe.dto.booking.GetBookingResponse;
 import tests.spribe.dto.payment.AddPaymentRequest;
 import tests.spribe.dto.payment.GetPaymentResponse;
 

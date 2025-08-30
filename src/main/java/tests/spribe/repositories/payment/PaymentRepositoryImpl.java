@@ -2,7 +2,6 @@ package tests.spribe.repositories.payment;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -16,7 +15,6 @@ import tests.spribe.dto.payment.GetPaymentResponse;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
 
@@ -25,8 +23,7 @@ import java.util.Optional;
 @Slf4j
 public class PaymentRepositoryImpl implements PaymentRepository {
 
-    private final JdbcTemplate jdbcTemplate;
-    private final NamedParameterJdbcTemplate namedParamTemplate;
+    private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
     private final PlatformTransactionManager transactionManager;
 
     @Override
@@ -34,9 +31,8 @@ public class PaymentRepositoryImpl implements PaymentRepository {
         final TransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
         final TransactionStatus transactionStatus = transactionManager.getTransaction(transactionDefinition);
         try {
-            final Date added = new Date();
             final String sql = "INSERT INTO payments(id, username, payment_date, amount) VALUES (:id, :username, NOW(), :amount)";
-            namedParamTemplate.update(sql, new MapSqlParameterSource()
+            namedParameterJdbcTemplate.update(sql, new MapSqlParameterSource()
                     .addValue("id", paymentRequest.getBookingId())
                     .addValue("username", paymentRequest.getUserName())
                     .addValue("amount", amount));
@@ -46,13 +42,12 @@ public class PaymentRepositoryImpl implements PaymentRepository {
             transactionManager.rollback(transactionStatus);
             throw ex;
         }
-
     }
 
     @Override
     public Optional<GetPaymentResponse> getPayment(Long id) {
         final String sql = "SELECT id, username, payment_date, amount FROM payments WHERE id = :id";
-        return namedParamTemplate.query(sql,
+        return namedParameterJdbcTemplate.query(sql,
                 Map.of("id", id),
                 (resultSet, rowNum) -> createGetPaymentResponse(resultSet)
         ).stream().findAny();

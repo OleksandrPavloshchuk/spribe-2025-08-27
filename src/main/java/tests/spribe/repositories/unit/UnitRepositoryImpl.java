@@ -14,10 +14,9 @@ import tests.spribe.services.unit.UnitType;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Repository
 @RequiredArgsConstructor
@@ -25,14 +24,14 @@ public class UnitRepositoryImpl implements UnitRepository {
 
     private final JdbcTemplate jdbcTemplate;
     private final PlatformTransactionManager transactionManager;
-    private final NamedParameterJdbcTemplate namedParamTemplate;
+    private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
     @Override
     public AddUnitResponse addUnit(AddUnitRequest addUnitRequest) {
         final TransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
         final TransactionStatus transactionStatus = transactionManager.getTransaction(transactionDefinition);
         try {
-            jdbcTemplate.update("INSERT INTO units(name, description, floor, rooms_count, type, price) VALUES (?,?,?,?,?,?)",
+            jdbcTemplate.update("INSERT INTO units(name, description, floor, rooms_count, unittype, price) VALUES (?,?,?,?,?,?)",
                     addUnitRequest.getName(),
                     addUnitRequest.getDescription(),
                     addUnitRequest.getFloor(),
@@ -49,43 +48,94 @@ public class UnitRepositoryImpl implements UnitRepository {
     }
 
     @Override
-    public SelectUnitsResponse selectUnits(SelectUnitsRequest selectUnitsRequest) {
-        final SelectUnitsResponse result = new SelectUnitsResponse();
-
-        final String sql = "SELECT name, description, floor, rooms_count, price, type FROM units "
-                + " WHERE type in (:type) "
-                + " AND (:priceFrom IS NULL OR price > :priceFrom) "
-                + " AND (:priceTo IS NULL OR price < :priceTo) "
-                + " AND NOT EXISTS ( "
-                + " SELECT 1 FROM bookings b "
-                + " WHERE b.unitname = u.name "
-                + " AND (:dateFrom IS NULL OR b.ended > :dateFrom) "
-                + " AND (:dateTo IS NULL OR b.started < :dateTo) "
-                + " )";
-        result.setUnits(namedParamTemplate.query(sql,
-                Map.of(
-                        "type", getUnitTypes(selectUnitsRequest),
-                        "priceFrom", selectUnitsRequest.getPriceFrom(),
-                        "priceTo", selectUnitsRequest.getPriceTo(),
-                        "dateFrom", selectUnitsRequest.getDateFrom(),
-                        "dateTo", selectUnitsRequest.getDateTo()
-                ),
-                (resultSet, rowNum) -> createSelectUnitsResponseItem(resultSet)
-        ));
-        return result;
-    }
-
-    @Override
     public BigDecimal getUnitPrice(String name) {
-        return namedParamTemplate.queryForObject("SELECT price FROM units WHERE name = :name",
+        return namedParameterJdbcTemplate.queryForObject("SELECT price FROM units WHERE name = :name",
                 Map.of("name", name),
                 BigDecimal.class);
     }
 
-    private Set<UnitType> getUnitTypes(SelectUnitsRequest selectUnitsRequest) {
-        return selectUnitsRequest.getUnitTypes().isEmpty()
-                ? Arrays.stream(UnitType.values()).collect(Collectors.toSet())
-                : selectUnitsRequest.getUnitTypes();
+    @Override
+    public SelectUnitsResponse selectUnits(SelectUnitsRequest selectUnitsRequest) {
+        // Set correct value for price to:
+        amendPriceTo(selectUnitsRequest);
+        final Integer totalCount = getCountFreeUnits(selectUnitsRequest);
+        final SelectUnitsResponse result = new SelectUnitsResponse();
+        result.setTotalCount(totalCount);
+        result.setUnits( totalCount == 0 ? Collections.emptyList() : retrieveFreeUnitsPage(selectUnitsRequest));
+        return result;
+    }
+
+    private void amendPriceTo(SelectUnitsRequest selectUnitsRequest) {
+        if (selectUnitsRequest.getPriceTo() == null) {
+            // Set big price
+            selectUnitsRequest.setPriceTo(BigDecimal.valueOf(1000000L));
+        }
+    }
+
+    private Integer getCountFreeUnits(SelectUnitsRequest selectUnitsRequest) {
+        final String sql = "SELECT count(1) FROM units u "
+                + createCondition(selectUnitsRequest);
+        return namedParameterJdbcTemplate.queryForObject(sql,
+                getNamedParamsForFreeUnitsSelect(selectUnitsRequest),
+                Integer.class);
+    }
+
+    private List<SelectUnitsResponseItem> retrieveFreeUnitsPage(SelectUnitsRequest selectUnitsRequest) {
+        // TODO concatenation of SQL may not be allowed by some checking systems
+        // because of fear of SQL injection.
+        final String sql = "SELECT name, description, floor, rooms_count, price, unittype FROM units u "
+                + createCondition(selectUnitsRequest)
+                + " OFFSET :offset LIMIT :limit";
+
+        final Map<String, Object> params = getNamedParamsForFreeUnitsSelect(selectUnitsRequest);
+        params.put("offset", selectUnitsRequest.getOffset());
+        params.put("limit", selectUnitsRequest.getLimit());
+
+        return namedParameterJdbcTemplate.query(sql,
+                params,
+                (resultSet, rowNum) -> createSelectUnitsResponseItem(resultSet)
+        );
+    }
+
+    private Map<String, Object> getNamedParamsForFreeUnitsSelect(SelectUnitsRequest selectUnitsRequest) {
+        final Map<String, Object> result = new HashMap<>();
+        result.put("unittypes", getUnitTypes(selectUnitsRequest));
+        result.put("priceFrom", selectUnitsRequest.getPriceFrom());
+        if (selectUnitsRequest.getPriceTo() != null) {
+            result.put("priceTo", selectUnitsRequest.getPriceTo());
+        }
+        if (selectUnitsRequest.getDateFrom() != null) {
+            result.put("dateFrom", selectUnitsRequest.getDateFrom());
+        }
+        if (selectUnitsRequest.getDateTo() != null) {
+            result.put("dateTo", selectUnitsRequest.getDateTo());
+        }
+        return result;
+    }
+
+    private Set<String> getUnitTypes(SelectUnitsRequest selectUnitsRequest) {
+        final Stream<UnitType> types = selectUnitsRequest.getUnitTypes().isEmpty()
+            ? Stream.of(UnitType.values())
+            : selectUnitsRequest.getUnitTypes().stream();
+        return types.map(UnitType::name).collect(Collectors.toUnmodifiableSet());
+    }
+
+    private String createCondition(SelectUnitsRequest selectUnitsRequest) {
+        final StringBuilder result = new StringBuilder();
+        result.append("WHERE unittype in (:unittypes) ");
+        result.append(" AND price > :priceFrom ");
+        if (selectUnitsRequest.getPriceTo() != null) {
+            result.append(" AND price < :priceTo ");
+        }
+        result.append(" AND NOT EXISTS ( SELECT 1 FROM bookings b WHERE b.unitname=u.name ");
+        if (selectUnitsRequest.getDateFrom() != null) {
+            result.append(" AND b.ended > :dateFrom ");
+        }
+        if (selectUnitsRequest.getDateTo() != null) {
+            result.append(" AND b.started < :dateTo ");
+        }
+        result.append(" ) ");
+        return result.toString();
     }
 
     private AddUnitResponse createAddBookingResponse(AddUnitRequest addUnitRequest) {

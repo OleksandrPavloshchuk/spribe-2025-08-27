@@ -26,13 +26,13 @@ import java.util.Optional;
 public class BookingRepositoryImpl implements BookingRepository {
 
     private final JdbcTemplate jdbcTemplate;
-    private final NamedParameterJdbcTemplate namedParamTemplate;
+    private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
     private final PlatformTransactionManager transactionManager;
 
     @Override
     public Optional<GetBookingResponse> getBooking(Long id) {
         final String sql = "SELECT id, username, unitname, started, ended, added FROM bookings WHERE id = :id";
-        return namedParamTemplate.query(sql,
+        return namedParameterJdbcTemplate.query(sql,
                 Map.of("id", id),
                 (resultSet, rowNum) -> createGetBookingResponse(resultSet)
         ).stream().findAny();
@@ -62,7 +62,7 @@ public class BookingRepositoryImpl implements BookingRepository {
             final String sql = " DELETE FROM bookings b "
                 + " WHERE added < now() - (:minutes * interval '1 minute') "
                     + " AND NOT EXISTS (SELECT 1 FROM payments p WHERE b.id=p.id) ";
-            namedParamTemplate.update(sql, params);
+            namedParameterJdbcTemplate.update(sql, params);
             transactionManager.commit(transactionStatus);
         } catch (Exception ex) {
             log.error("Error deletion of obsolete bookings", ex);
@@ -74,7 +74,7 @@ public class BookingRepositoryImpl implements BookingRepository {
     @Override
     public boolean isUnitAvailable(AddBookingRequest addBookingRequest) {
         final String sql = "SELECT count(1) FROM bookings WHERE unitname = :unitName AND started < :newEnd AND ended > :newStart";
-        final Integer exists = namedParamTemplate.queryForObject(sql,
+        final Integer exists = namedParameterJdbcTemplate.queryForObject(sql,
                 Map.of(
                         "unitName", addBookingRequest.getUnitName(),
                         "newStart", addBookingRequest.getStarted(),
@@ -92,7 +92,7 @@ public class BookingRepositoryImpl implements BookingRepository {
             final Date added = new Date();
             final MapSqlParameterSource params = createAddBookingParams(addBookingRequest, added);
             final String sql = "INSERT INTO bookings(username, unitname, added, started, ended) VALUES (:userName, :unitName, :added, :started, :ended) RETURNING id";
-            final Long id = namedParamTemplate.queryForObject(sql, params, Long.class);
+            final Long id = namedParameterJdbcTemplate.queryForObject(sql, params, Long.class);
             transactionManager.commit(transactionStatus);
             return createAddBookingResponse(addBookingRequest, id, added);
         } catch (Exception ex) {
