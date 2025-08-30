@@ -53,16 +53,16 @@ public class BookingRepositoryImpl implements BookingRepository {
     }
 
     @Override
-    public void deleteObsoleteBookings(int minutes) {
+    public void deleteObsoleteBookings(long minutes) {
         final TransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
         final TransactionStatus transactionStatus = transactionManager.getTransaction(transactionDefinition);
         try {
             final MapSqlParameterSource params = new MapSqlParameterSource()
                     .addValue("minutes", minutes);
             final String sql = " DELETE FROM bookings b "
-                + " WHERE added < now() - (:minutes || ' minutes')::interval "
+                + " WHERE added < now() - (:minutes * interval '1 minute') "
                     + " AND NOT EXISTS (SELECT 1 FROM payments p WHERE b.id=p.id) ";
-            namedParamTemplate.queryForObject(sql, params, Long.class);
+            namedParamTemplate.update(sql, params);
             transactionManager.commit(transactionStatus);
         } catch (Exception ex) {
             log.error("Error deletion of obsolete bookings", ex);

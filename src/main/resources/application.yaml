@@ -14,3 +14,7 @@ spring:
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: UTC
+
+app:
+  toll-percent: 15
+  obsolete-booking-remove-schedule: 0 */15 * * * *

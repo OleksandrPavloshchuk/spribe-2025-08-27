@@ -11,5 +11,5 @@ public interface BookingRepository {
     boolean isUnitAvailable(AddBookingRequest addBookingRequest);
     Optional<GetBookingResponse> getBooking(Long id);
     void deleteBooking(Long id);
-    void deleteObsoleteBookings(int minutes);
+    void deleteObsoleteBookings(long minutes);
 }
