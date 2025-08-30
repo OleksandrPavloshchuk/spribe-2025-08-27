@@ -1,5 +1,6 @@
 package tests.spribe.dto.payment;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,8 +14,11 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 public class GetPaymentResponse {
+    @Schema(description = "ID of payment (key field)")
     private Long id;
+    @Schema(description = "name of user (key field)")
     private String userName;
+    @Schema(description = "timestamp of payment")
     private Date paymentDate;
     private BigDecimal amount;
 }

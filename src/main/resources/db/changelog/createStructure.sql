@@ -19,7 +19,10 @@ CREATE TABLE units
     floor INTEGER NOT NULL,
     rooms_count INTEGER NOT NULL,
     type VARCHAR(64) NOT NULL,
-    price DECIMAL(5,2) NOT NULL
+    price DECIMAL(5,2) NOT NULL,
+    CONSTRAINT chk_floor CHECK ( floor > 0 ),
+    CONSTRAINT chk_rooms_count CHECK ( rooms_count > 0 ),
+    CONSTRAINT chk_price CHECK ( price > 0 )
 );
 
 CREATE TABLE bookings

@@ -1,5 +1,6 @@
 package tests.spribe.dto.unit;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,9 +16,14 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SelectUnitsRequest {
+    @Schema(description = "start of period")
     private Date dateFrom;
+    @Schema(description = "end of period")
     private Date dateTo;
+    @Schema(description = "low limit of price")
     private BigDecimal priceFrom;
+    @Schema(description = "high limit of price")
     private BigDecimal priceTo;
+    @Schema(description = "unit types (empty - select all types)")
     private Set<UnitType> unitTypes;
 }
