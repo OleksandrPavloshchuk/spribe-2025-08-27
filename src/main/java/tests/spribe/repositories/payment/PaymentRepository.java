@@ -8,7 +8,6 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 public interface PaymentRepository {
-    // TODO return AddPaymentResponse like AddBookingResponse
     void addPayment(AddPaymentRequest paymentRequest, BigDecimal amount);
     Optional<GetPaymentResponse> getPayment(Long id);
 }
