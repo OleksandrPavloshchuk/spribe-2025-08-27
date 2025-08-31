@@ -21,8 +21,9 @@ public class AddUnitResponse {
     private int floor;
     @Schema(description = "count of rooms in unit")
     private int roomsCount;
+    // TODO use dedicated enum with custom deserializer here
     @Schema(description = "type of unit")
-    private UnitType type;
+    private String type;
     @Schema(description = "daily price of unit")
     private BigDecimal price;
 }

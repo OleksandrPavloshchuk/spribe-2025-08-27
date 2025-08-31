@@ -3,7 +3,6 @@ package tests.spribe.services.unit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tests.spribe.dto.unit.AddUnitRequest;
-import tests.spribe.dto.unit.UnitType;
 
 import java.math.BigDecimal;
 import java.util.Random;
@@ -27,7 +26,9 @@ public class RandomUnitGenerator {
         return result;
     }
 
-    private UnitType randomUnitType() {
-        return UnitType.values()[random.nextInt(0, UnitType.values().length)];
+    private String randomUnitType() {
+        // TODO in production migrate to enum and use custom JSON deserializer
+        final String[] DEFAULT_TYPES = {"APARTMENTS", "HOME", "FLAT"};
+        return DEFAULT_TYPES[random.nextInt(0, DEFAULT_TYPES.length)];
     }
 }

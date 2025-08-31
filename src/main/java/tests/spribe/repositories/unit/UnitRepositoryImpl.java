@@ -9,7 +9,6 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 import tests.spribe.dto.unit.*;
-import tests.spribe.dto.unit.UnitType;
 
 import java.math.BigDecimal;
 import java.sql.ResultSet;
@@ -21,6 +20,10 @@ import java.util.stream.Stream;
 @Repository
 @RequiredArgsConstructor
 public class UnitRepositoryImpl implements UnitRepository {
+
+    private final String[] DEFAULT_TYPES = {
+            "APARTMENTS", "HOME", "FLAT"
+    };
 
     private final JdbcTemplate jdbcTemplate;
     private final PlatformTransactionManager transactionManager;
@@ -36,7 +39,7 @@ public class UnitRepositoryImpl implements UnitRepository {
                     addUnitRequest.getDescription(),
                     addUnitRequest.getFloor(),
                     addUnitRequest.getRoomsCount(),
-                    addUnitRequest.getType().name(),
+                    addUnitRequest.getType(),
                     addUnitRequest.getPrice()
             );
             transactionManager.commit(transactionStatus);
@@ -61,7 +64,7 @@ public class UnitRepositoryImpl implements UnitRepository {
         final Integer totalCount = getCountFreeUnits(selectUnitsRequest);
         final SelectUnitsResponse result = new SelectUnitsResponse();
         result.setTotalCount(totalCount);
-        result.setUnits( totalCount == 0 ? Collections.emptyList() : retrieveFreeUnitsPage(selectUnitsRequest));
+        result.setUnits(totalCount == 0 ? Collections.emptyList() : retrieveFreeUnitsPage(selectUnitsRequest));
         return result;
     }
 
@@ -83,9 +86,16 @@ public class UnitRepositoryImpl implements UnitRepository {
     private List<SelectUnitsResponseItem> retrieveFreeUnitsPage(SelectUnitsRequest selectUnitsRequest) {
         // TODO concatenation of SQL may not be allowed by some checking systems
         // because of fear of SQL injection.
-        final String sql = "SELECT name, description, floor, rooms_count, price, unittype FROM units u "
-                + createCondition(selectUnitsRequest)
-                + " OFFSET :offset LIMIT :limit";
+        String sql = "SELECT name, description, floor, rooms_count, price, unittype FROM units u "
+                + createCondition(selectUnitsRequest);
+        if (selectUnitsRequest.isSort()) {
+            sql += " ORDER BY ";
+            sql += selectUnitsRequest.getSortableField();
+            sql += " ";
+            sql += selectUnitsRequest.getSortOrder();
+        }
+
+        sql += " OFFSET :offset LIMIT :limit";
 
         final Map<String, Object> params = getNamedParamsForFreeUnitsSelect(selectUnitsRequest);
         params.put("offset", selectUnitsRequest.getOffset());
@@ -114,10 +124,10 @@ public class UnitRepositoryImpl implements UnitRepository {
     }
 
     private Set<String> getUnitTypes(SelectUnitsRequest selectUnitsRequest) {
-        final Stream<UnitType> types = selectUnitsRequest.getUnitTypes().isEmpty()
-            ? Stream.of(UnitType.values())
-            : selectUnitsRequest.getUnitTypes().stream();
-        return types.map(UnitType::name).collect(Collectors.toUnmodifiableSet());
+        final Stream<String> types = selectUnitsRequest.getUnitTypes().isEmpty()
+                ? Stream.of(DEFAULT_TYPES)
+                : selectUnitsRequest.getUnitTypes().stream();
+        return types.collect(Collectors.toUnmodifiableSet());
     }
 
     private String createCondition(SelectUnitsRequest selectUnitsRequest) {
@@ -157,7 +167,7 @@ public class UnitRepositoryImpl implements UnitRepository {
             result.setFloor(resultSet.getInt("floor"));
             result.setRoomsCount(resultSet.getInt("rooms_count"));
             result.setPrice(resultSet.getBigDecimal("price"));
-            result.setType(UnitType.valueOf(resultSet.getString("type")));
+            result.setType(resultSet.getString("type"));
             return result;
         } catch (SQLException e) {
             throw new RuntimeException(e);

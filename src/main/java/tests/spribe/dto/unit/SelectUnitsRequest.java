@@ -23,10 +23,21 @@ public class SelectUnitsRequest {
     private BigDecimal priceFrom;
     @Schema(description = "high limit of price")
     private BigDecimal priceTo;
+    // TODO use dedicated enum with custom deserializer here
     @Schema(description = "unit types (empty - select all types)")
-    private Set<UnitType> unitTypes;
+    private Set<String> unitTypes;
     @Schema(description = "offset of page in records")
     private Integer offset;
     @Schema(description = "page limit in records")
     private Integer limit;
+    // TODO use dedicated enum with custom deserializer here
+    @Schema(description = "field to sort")
+    private String sortableField;
+    // TODO use dedicated enum with custom deserializer here
+    @Schema(description = "sort order (ASC or DESC")
+    private String sortOrder;
+
+    public boolean isSort() {
+        return sortableField != null && sortOrder != null;
+    }
 }
