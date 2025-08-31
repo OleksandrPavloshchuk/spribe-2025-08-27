@@ -21,6 +21,10 @@ public class ObsoleteBookingRemover {
     private String cronSchedule;
 
     @Scheduled(cron = "${app.obsolete-booking-remove-schedule}")
+    public void schedule() {
+        removeBookings();
+    }
+
     public void removeBookings() {
         bookingRepository.deleteObsoleteBookings(extractMinutesFromCronSchedule());
         log.info("Obsolete bookings have been deleted");
