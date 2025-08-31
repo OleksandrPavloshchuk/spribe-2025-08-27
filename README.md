@@ -19,14 +19,15 @@ See code comments for details on design decisions.
 * Mockito
 * JaCoCo
 * curl + BASH for endpoints testing
+* Redis
 
-### TODO / Roadmap:
-1. 👍️ Mock external payment system, which writes payments into log.
-2. 👍️ Sorting by one field and pagination (LIMIT :limit OFFSET :offset) in list og available units.
-3. 👍️ Deletion of non-payed bookings by schedule (@Schedule).
-4. 👍️ Moving schedule interval and toll percent into configuration and returning is by BusinessContextService (moved to configuration application.yaml)
-5. 👍️ Invoking Swagger.
-6. 👍️ Writing unit tests. Skipping controllers for a while and created only for one repository. 
+### Roadmap:
+1. Mock external payment system, which writes payments into log.
+2. Sorting by one field and pagination (LIMIT :limit OFFSET :offset) in list og available units.
+3. Deletion of non-payed bookings by schedule (@Schedule).
+4. Moving schedule interval and toll percent to configuration file application.yaml.
+5. Invoking Swagger.
+6. Writing unit tests. Skipping controllers for a while and created only for one repository. 
 7. Adding Redis support (in separate container).
 
 ### How to Run
@@ -34,9 +35,10 @@ See code comments for details on design decisions.
 
 cd docker
 docker compose up -d
-./mvnw spring-boot:run
-Swagger UI will be available at: http://localhost:8080/swagger-ui.html
+./gradlew spring-boot:run
 ```
+
+Swagger UI will be available at: http://localhost:9080/swagger-ui.html
 
 ### Endpoint testing sample
 ```bash

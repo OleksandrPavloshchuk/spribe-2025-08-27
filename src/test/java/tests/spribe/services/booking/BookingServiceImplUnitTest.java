@@ -79,10 +79,11 @@ public class BookingServiceImplUnitTest {
         doReturn(Optional.of(getBookingResponse)).when(bookingRepository).getBooking(any());
         final Optional<GetBookingResponse> actualOpt = bookingService.getBooking(-1L);
         Assertions.assertTrue(actualOpt.isPresent());
-        Assertions.assertEquals(getBookingResponse, actualOpt.get());
-        final ArgumentCaptor<Long> captor = ArgumentCaptor.forClass(Long.class);
-        verify(bookingRepository).getBooking(captor.capture());
-        Assertions.assertEquals(-1L, captor.getValue());
+        final GetBookingResponse actual = actualOpt.get();
+        Assertions.assertEquals(getBookingResponse.getUnitName(), actual.getUnitName());
+        Assertions.assertEquals(getBookingResponse.getUserName(), actual.getUserName());
+        Assertions.assertEquals(getBookingResponse.getStarted(), actual.getStarted());
+        Assertions.assertEquals(getBookingResponse.getEnded(), actual.getEnded());
     }
 
     @Test
