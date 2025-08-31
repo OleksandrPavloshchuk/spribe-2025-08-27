@@ -4,10 +4,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
 import tests.spribe.dto.booking.AddBookingRequest;
 import tests.spribe.dto.booking.AddBookingResponse;
 import tests.spribe.dto.booking.GetBookingResponse;
@@ -21,13 +24,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-@SpringBootTest
 public class BookingServiceImplUnitTest {
 
-    @MockBean
+    @Mock
     private BookingRepository bookingRepository;
 
-    @Autowired
+    @InjectMocks
     private BookingServiceImpl bookingService;
 
     @Test

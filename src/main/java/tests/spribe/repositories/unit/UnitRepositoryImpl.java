@@ -1,7 +1,7 @@
 package tests.spribe.repositories.unit;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -25,7 +25,6 @@ public class UnitRepositoryImpl implements UnitRepository {
             "APARTMENTS", "HOME", "FLAT"
     };
 
-    private final JdbcTemplate jdbcTemplate;
     private final PlatformTransactionManager transactionManager;
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
@@ -34,16 +33,18 @@ public class UnitRepositoryImpl implements UnitRepository {
         final TransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
         final TransactionStatus transactionStatus = transactionManager.getTransaction(transactionDefinition);
         try {
-            jdbcTemplate.update("INSERT INTO units(name, description, floor, rooms_count, unittype, price) VALUES (?,?,?,?,?,?)",
-                    addUnitRequest.getName(),
-                    addUnitRequest.getDescription(),
-                    addUnitRequest.getFloor(),
-                    addUnitRequest.getRoomsCount(),
-                    addUnitRequest.getType(),
-                    addUnitRequest.getPrice()
+            namedParameterJdbcTemplate.update("INSERT INTO units(name, description, floor, rooms_count, unittype, price) " +
+                            "VALUES (:name,:description,:floor,:rooms_count,:unittype,:price)",
+                    new MapSqlParameterSource()
+                            .addValue("name", addUnitRequest.getName())
+                            .addValue("description", addUnitRequest.getDescription())
+                            .addValue("floor", addUnitRequest.getFloor())
+                            .addValue("rooms_count", addUnitRequest.getRoomsCount())
+                            .addValue("type", addUnitRequest.getType())
+                            .addValue("price", addUnitRequest.getPrice())
             );
             transactionManager.commit(transactionStatus);
-            return createAddBookingResponse(addUnitRequest);
+            return createAddUnitResponse(addUnitRequest);
         } catch (Exception ex) {
             transactionManager.rollback(transactionStatus);
             throw ex;
@@ -58,97 +59,97 @@ public class UnitRepositoryImpl implements UnitRepository {
     }
 
     @Override
-    public SelectUnitsResponse selectUnits(SelectUnitsRequest selectUnitsRequest) {
+    public SelectFreeUnitsResponse selectFreeUnits(SelectFreeUnitsRequest selectFreeUnitsRequest) {
         // Set correct value for price to:
-        amendPriceTo(selectUnitsRequest);
-        final Integer totalCount = getCountFreeUnits(selectUnitsRequest);
-        final SelectUnitsResponse result = new SelectUnitsResponse();
+        amendPriceTo(selectFreeUnitsRequest);
+        final Integer totalCount = getCountFreeUnits(selectFreeUnitsRequest);
+        final SelectFreeUnitsResponse result = new SelectFreeUnitsResponse();
         result.setTotalCount(totalCount);
-        result.setUnits(totalCount == 0 ? Collections.emptyList() : retrieveFreeUnitsPage(selectUnitsRequest));
+        result.setUnits(totalCount == 0 ? Collections.emptyList() : retrieveFreeUnitsPage(selectFreeUnitsRequest));
         return result;
     }
 
-    private void amendPriceTo(SelectUnitsRequest selectUnitsRequest) {
-        if (selectUnitsRequest.getPriceTo() == null) {
-            // Set big price
-            selectUnitsRequest.setPriceTo(BigDecimal.valueOf(1000000L));
+    private void amendPriceTo(SelectFreeUnitsRequest selectFreeUnitsRequest) {
+        if (selectFreeUnitsRequest.getPriceTo() == null) {
+            // Set big price instead of 0 after the JSON deserialization
+            selectFreeUnitsRequest.setPriceTo(BigDecimal.valueOf(1000000L));
         }
     }
 
-    private Integer getCountFreeUnits(SelectUnitsRequest selectUnitsRequest) {
+    private Integer getCountFreeUnits(SelectFreeUnitsRequest selectFreeUnitsRequest) {
         final String sql = "SELECT count(1) FROM units u "
-                + createCondition(selectUnitsRequest);
+                + createCondition(selectFreeUnitsRequest);
         return namedParameterJdbcTemplate.queryForObject(sql,
-                getNamedParamsForFreeUnitsSelect(selectUnitsRequest),
+                getNamedParamsForFreeUnitsSelect(selectFreeUnitsRequest),
                 Integer.class);
     }
 
-    private List<SelectUnitsResponseItem> retrieveFreeUnitsPage(SelectUnitsRequest selectUnitsRequest) {
+    private List<SelectFreeUnitsResponseItem> retrieveFreeUnitsPage(SelectFreeUnitsRequest selectFreeUnitsRequest) {
         // TODO concatenation of SQL may not be allowed by some checking systems
         // because of fear of SQL injection.
         String sql = "SELECT name, description, floor, rooms_count, price, unittype FROM units u "
-                + createCondition(selectUnitsRequest);
-        if (selectUnitsRequest.isSort()) {
+                + createCondition(selectFreeUnitsRequest);
+        if (selectFreeUnitsRequest.isSort()) {
             sql += " ORDER BY ";
-            sql += selectUnitsRequest.getSortableField();
+            sql += selectFreeUnitsRequest.getSortableField();
             sql += " ";
-            sql += selectUnitsRequest.getSortOrder();
+            sql += selectFreeUnitsRequest.getSortOrder();
         }
 
         sql += " OFFSET :offset LIMIT :limit";
 
-        final Map<String, Object> params = getNamedParamsForFreeUnitsSelect(selectUnitsRequest);
-        params.put("offset", selectUnitsRequest.getOffset());
-        params.put("limit", selectUnitsRequest.getLimit());
+        final Map<String, Object> params = getNamedParamsForFreeUnitsSelect(selectFreeUnitsRequest);
+        params.put("offset", selectFreeUnitsRequest.getOffset());
+        params.put("limit", selectFreeUnitsRequest.getLimit());
 
         return namedParameterJdbcTemplate.query(sql,
                 params,
-                (resultSet, rowNum) -> createSelectUnitsResponseItem(resultSet)
+                (resultSet, rowNum) -> createSelectFreeUnitsResponseItem(resultSet)
         );
     }
 
-    private Map<String, Object> getNamedParamsForFreeUnitsSelect(SelectUnitsRequest selectUnitsRequest) {
+    private Map<String, Object> getNamedParamsForFreeUnitsSelect(SelectFreeUnitsRequest selectFreeUnitsRequest) {
         final Map<String, Object> result = new HashMap<>();
-        result.put("unittypes", getUnitTypes(selectUnitsRequest));
-        result.put("priceFrom", selectUnitsRequest.getPriceFrom());
-        if (selectUnitsRequest.getPriceTo() != null) {
-            result.put("priceTo", selectUnitsRequest.getPriceTo());
+        result.put("unittypes", getUnitTypes(selectFreeUnitsRequest));
+        result.put("priceFrom", selectFreeUnitsRequest.getPriceFrom());
+        if (selectFreeUnitsRequest.getPriceTo() != null) {
+            result.put("priceTo", selectFreeUnitsRequest.getPriceTo());
         }
-        if (selectUnitsRequest.getDateFrom() != null) {
-            result.put("dateFrom", selectUnitsRequest.getDateFrom());
+        if (selectFreeUnitsRequest.getDateFrom() != null) {
+            result.put("dateFrom", selectFreeUnitsRequest.getDateFrom());
         }
-        if (selectUnitsRequest.getDateTo() != null) {
-            result.put("dateTo", selectUnitsRequest.getDateTo());
+        if (selectFreeUnitsRequest.getDateTo() != null) {
+            result.put("dateTo", selectFreeUnitsRequest.getDateTo());
         }
         return result;
     }
 
-    private Set<String> getUnitTypes(SelectUnitsRequest selectUnitsRequest) {
-        final Stream<String> types = selectUnitsRequest.getUnitTypes().isEmpty()
+    private Set<String> getUnitTypes(SelectFreeUnitsRequest selectFreeUnitsRequest) {
+        final Stream<String> types = selectFreeUnitsRequest.getUnitTypes().isEmpty()
                 ? Stream.of(DEFAULT_TYPES)
-                : selectUnitsRequest.getUnitTypes().stream();
+                : selectFreeUnitsRequest.getUnitTypes().stream();
         return types.collect(Collectors.toUnmodifiableSet());
     }
 
-    private String createCondition(SelectUnitsRequest selectUnitsRequest) {
+    private String createCondition(SelectFreeUnitsRequest selectFreeUnitsRequest) {
         final StringBuilder result = new StringBuilder();
         result.append("WHERE unittype in (:unittypes) ");
         result.append(" AND price > :priceFrom ");
-        if (selectUnitsRequest.getPriceTo() != null) {
+        if (selectFreeUnitsRequest.getPriceTo() != null) {
             result.append(" AND price < :priceTo ");
         }
         result.append(" AND NOT EXISTS ( SELECT 1 FROM bookings b WHERE b.unitname=u.name ");
-        if (selectUnitsRequest.getDateFrom() != null) {
+        if (selectFreeUnitsRequest.getDateFrom() != null) {
             result.append(" AND b.ended > :dateFrom ");
         }
-        if (selectUnitsRequest.getDateTo() != null) {
+        if (selectFreeUnitsRequest.getDateTo() != null) {
             result.append(" AND b.started < :dateTo ");
         }
         result.append(" ) ");
         return result.toString();
     }
 
-    private AddUnitResponse createAddBookingResponse(AddUnitRequest addUnitRequest) {
+    private AddUnitResponse createAddUnitResponse(AddUnitRequest addUnitRequest) {
         final AddUnitResponse result = new AddUnitResponse();
         result.setName(addUnitRequest.getName());
         result.setDescription(addUnitRequest.getDescription());
@@ -159,9 +160,9 @@ public class UnitRepositoryImpl implements UnitRepository {
         return result;
     }
 
-    private SelectUnitsResponseItem createSelectUnitsResponseItem(ResultSet resultSet) {
+    private SelectFreeUnitsResponseItem createSelectFreeUnitsResponseItem(ResultSet resultSet) {
         try {
-            final SelectUnitsResponseItem result = new SelectUnitsResponseItem();
+            final SelectFreeUnitsResponseItem result = new SelectFreeUnitsResponseItem();
             result.setName(resultSet.getString("name"));
             result.setDescription(resultSet.getString("description"));
             result.setFloor(resultSet.getInt("floor"));

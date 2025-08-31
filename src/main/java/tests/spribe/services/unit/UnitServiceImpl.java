@@ -4,8 +4,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import tests.spribe.dto.unit.AddUnitRequest;
 import tests.spribe.dto.unit.AddUnitResponse;
-import tests.spribe.dto.unit.SelectUnitsRequest;
-import tests.spribe.dto.unit.SelectUnitsResponse;
+import tests.spribe.dto.unit.SelectFreeUnitsRequest;
+import tests.spribe.dto.unit.SelectFreeUnitsResponse;
 import tests.spribe.repositories.unit.UnitRepository;
 
 @Service
@@ -20,8 +20,8 @@ public class UnitServiceImpl implements UnitService {
     }
 
     @Override
-    public SelectUnitsResponse selectUnits(SelectUnitsRequest selectUnitsRequest) {
-        return unitRepository.selectUnits(selectUnitsRequest);
+    public SelectFreeUnitsResponse selectUnits(SelectFreeUnitsRequest selectFreeUnitsRequest) {
+        return unitRepository.selectFreeUnits(selectFreeUnitsRequest);
     }
 
 }

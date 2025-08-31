@@ -12,9 +12,9 @@ import java.util.List;
 @AllArgsConstructor
 @Getter
 @Setter
-public class SelectUnitsResponse {
+public class SelectFreeUnitsResponse {
     @Schema(description = "page with part of list of units")
-    private List<SelectUnitsResponseItem> units;
+    private List<SelectFreeUnitsResponseItem> units;
     @Schema(description = "total number of list of units")
     private Integer totalCount;
 }

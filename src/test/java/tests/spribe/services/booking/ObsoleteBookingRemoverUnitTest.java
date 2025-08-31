@@ -4,28 +4,29 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import tests.spribe.repositories.booking.BookingRepository;
 
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
-@SpringBootTest(properties = {
-        "app.obsolete-booking-remove-schedule=0 */5 * * * *"
-})
 public class ObsoleteBookingRemoverUnitTest {
 
-    @MockBean
+    @Mock
     private BookingRepository bookingRepository;
 
-    @Autowired
+    @Mock
+    private BookingTimeToLiveSupplier bookingTimeToLiveSupplier;
+
+    @InjectMocks
     private ObsoleteBookingRemover obsoleteBookingRemover;
 
     @Test
     public void test5minutes() {
+        doReturn(5L).when(bookingTimeToLiveSupplier).get();
         obsoleteBookingRemover.removeBookings();
         final ArgumentCaptor<Long> captor = ArgumentCaptor.forClass(Long.class);
         verify(bookingRepository).deleteObsoleteBookings(captor.capture());

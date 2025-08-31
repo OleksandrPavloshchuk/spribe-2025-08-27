@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,17 +24,16 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-@SpringBootTest
 public class PaymentServiceImplUnitTest {
 
-    @MockBean
+    @Mock
     private PaymentRepository paymentRepository;
-    @MockBean
+    @Mock
     private AmountCalculator amountCalculator;
-    @MockBean
+    @Mock
     private PaymentExporter paymentExporter;
 
-    @Autowired
+    @InjectMocks
     private PaymentServiceImpl paymentService;
 
     @Test

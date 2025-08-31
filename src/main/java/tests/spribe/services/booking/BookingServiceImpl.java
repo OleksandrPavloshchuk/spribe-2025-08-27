@@ -43,7 +43,7 @@ public class BookingServiceImpl implements BookingService {
         bookingRepository.deleteBooking(id);
     }
 
-    // This method created only for caching
+    // This method is created only for caching
     @CachePut(value = "bookings", key = "#booking.id")
     public AddBookingResponse cacheBooking(AddBookingResponse booking) {
         return booking;

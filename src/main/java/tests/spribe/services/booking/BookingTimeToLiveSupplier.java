@@ -7,15 +7,16 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.function.Supplier;
 
 @Service
 @RequiredArgsConstructor
-public class BookingTimeToLiveProvider {
+public class BookingTimeToLiveSupplier implements Supplier<Long> {
 
     @Value("${app.obsolete-booking-remove-schedule}")
     private String cronSchedule;
 
-    public long extractMinutesFromCronSchedule() {
+    public Long get() {
         final CronExpression cronExpression = CronExpression.parse(cronSchedule);
         final LocalDateTime now = LocalDateTime.now();
         final LocalDateTime next = cronExpression.next(now);

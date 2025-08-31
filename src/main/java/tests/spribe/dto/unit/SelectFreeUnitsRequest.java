@@ -14,7 +14,7 @@ import java.util.Set;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class SelectUnitsRequest {
+public class SelectFreeUnitsRequest {
     @Schema(description = "start of period")
     private Date dateFrom;
     @Schema(description = "end of period")

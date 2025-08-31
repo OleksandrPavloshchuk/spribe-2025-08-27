@@ -11,7 +11,7 @@ import tests.spribe.repositories.booking.BookingRepository;
 @RequiredArgsConstructor
 public class ObsoleteBookingRemover {
     private final BookingRepository bookingRepository;
-    private final BookingTimeToLiveProvider bookingTimeToLiveProvider;
+    private final BookingTimeToLiveSupplier bookingTimeToLiveSupplier;
 
     @Scheduled(cron = "${app.obsolete-booking-remove-schedule}")
     public void schedule() {
@@ -19,7 +19,7 @@ public class ObsoleteBookingRemover {
     }
 
     public void removeBookings() {
-        bookingRepository.deleteObsoleteBookings(bookingTimeToLiveProvider.extractMinutesFromCronSchedule());
+        bookingRepository.deleteObsoleteBookings(bookingTimeToLiveSupplier.get());
         log.info("Obsolete bookings have been deleted");
     }
 

@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class SelectUnitsResponseItem {
+public class SelectFreeUnitsResponseItem {
     @Schema(description = "name of unit (key field)")
     private String name;
     @Schema(description = "information about of unit")

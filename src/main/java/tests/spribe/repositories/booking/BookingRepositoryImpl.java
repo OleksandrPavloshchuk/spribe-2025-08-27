@@ -2,7 +2,6 @@ package tests.spribe.repositories.booking;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -25,7 +24,6 @@ import java.util.Optional;
 @AllArgsConstructor
 public class BookingRepositoryImpl implements BookingRepository {
 
-    private final JdbcTemplate jdbcTemplate;
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
     private final PlatformTransactionManager transactionManager;
 
@@ -43,7 +41,8 @@ public class BookingRepositoryImpl implements BookingRepository {
         final TransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
         final TransactionStatus transactionStatus = transactionManager.getTransaction(transactionDefinition);
         try {
-            jdbcTemplate.update("DELETE FROM bookings WHERE id=?", id);
+            namedParameterJdbcTemplate.update("DELETE FROM bookings WHERE id=:id",
+                    new MapSqlParameterSource("id", id));
             transactionManager.commit(transactionStatus);
         } catch (Exception ex) {
             log.error("Error deletion of booking", ex);
@@ -57,12 +56,11 @@ public class BookingRepositoryImpl implements BookingRepository {
         final TransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
         final TransactionStatus transactionStatus = transactionManager.getTransaction(transactionDefinition);
         try {
-            final MapSqlParameterSource params = new MapSqlParameterSource()
-                    .addValue("minutes", minutes);
             final String sql = " DELETE FROM bookings b "
                 + " WHERE added < now() - (:minutes * interval '1 minute') "
                     + " AND NOT EXISTS (SELECT 1 FROM payments p WHERE b.id=p.id) ";
-            namedParameterJdbcTemplate.update(sql, params);
+            namedParameterJdbcTemplate.update(sql,
+                    new MapSqlParameterSource("minutes", minutes));
             transactionManager.commit(transactionStatus);
         } catch (Exception ex) {
             log.error("Error deletion of obsolete bookings", ex);
@@ -73,7 +71,8 @@ public class BookingRepositoryImpl implements BookingRepository {
 
     @Override
     public boolean isUnitAvailable(AddBookingRequest addBookingRequest) {
-        final String sql = "SELECT count(1) FROM bookings WHERE unitname = :unitName AND started < :newEnd AND ended > :newStart";
+        final String sql = "SELECT count(1) FROM bookings " +
+                " WHERE unitname = :unitName AND started < :newEnd AND ended > :newStart";
         final Integer exists = namedParameterJdbcTemplate.queryForObject(sql,
                 Map.of(
                         "unitName", addBookingRequest.getUnitName(),
@@ -81,7 +80,7 @@ public class BookingRepositoryImpl implements BookingRepository {
                         "newEnd", addBookingRequest.getEnded()
                 ), Integer.class
         );
-        return exists == 0;
+        return exists == null || exists == 0;
     }
 
     @Override
@@ -91,7 +90,8 @@ public class BookingRepositoryImpl implements BookingRepository {
         try {
             final Date added = new Date();
             final MapSqlParameterSource params = createAddBookingParams(addBookingRequest, added);
-            final String sql = "INSERT INTO bookings(username, unitname, added, started, ended) VALUES (:userName, :unitName, :added, :started, :ended) RETURNING id";
+            final String sql = "INSERT INTO bookings(username, unitname, added, started, ended) " +
+                    " VALUES (:userName, :unitName, :added, :started, :ended) RETURNING id";
             final Long id = namedParameterJdbcTemplate.queryForObject(sql, params, Long.class);
             transactionManager.commit(transactionStatus);
             return createAddBookingResponse(addBookingRequest, id, added);

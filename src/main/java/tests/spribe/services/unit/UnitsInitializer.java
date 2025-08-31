@@ -12,7 +12,7 @@ public class UnitsInitializer implements CommandLineRunner {
     private final RandomUnitGenerator randomUnitGenerator;
 
     @Override
-    public void run(String... args) throws Exception {
+    public void run(String... args) {
         for( int i = 0; i < 10; i++) {
             unitService.addUnit(randomUnitGenerator.generate());
         }
