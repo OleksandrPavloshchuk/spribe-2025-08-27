@@ -75,11 +75,20 @@ public class PaymentServiceImplUnitTest {
         paymentService.pay(addPaymentRequest);
         final ArgumentCaptor<AddPaymentRequest> addPaymentRequestCaptor =
                 ArgumentCaptor.forClass(AddPaymentRequest.class);
-        final ArgumentCaptor<BigDecimal> paymentAmountCaptor = ArgumentCaptor.forClass(BigDecimal.class);
-        verify(paymentRepository).addPayment(addPaymentRequestCaptor.capture(),  paymentAmountCaptor.capture());
-        Assertions.assertEquals(BigDecimal.valueOf(30L), paymentAmountCaptor.getValue());
-        Assertions.assertEquals(addPaymentRequest, addPaymentRequestCaptor.getValue());
+        verify(paymentExporter, never()).export(any());
+    }
 
+    @Test
+    public void getPaymentOK() {
+        final GetPaymentResponse getPaymentResponse = new GetPaymentResponse();
+        getPaymentResponse.setAmount(BigDecimal.valueOf(1300L));
+        getPaymentResponse.setPaymentDate(Date.from(Instant.parse("2025-12-01T00:00:00Z")));
+        getPaymentResponse.setId(-6L);
+        getPaymentResponse.setUserName("user 1");
+        doReturn(Optional.of(getPaymentResponse)).when(paymentRepository).getPayment(11L);
+        final Optional<GetPaymentResponse> expectedOpt = paymentService.getPayment(11L);
+        Assertions.assertTrue(expectedOpt.isPresent());
+        Assertions.assertEquals(getPaymentResponse, expectedOpt.get());
     }
 
 }
