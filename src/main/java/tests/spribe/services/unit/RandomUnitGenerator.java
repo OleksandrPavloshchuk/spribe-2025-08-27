@@ -3,6 +3,7 @@ package tests.spribe.services.unit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tests.spribe.dto.unit.AddUnitRequest;
+import tests.spribe.dto.unit.UnitType;
 
 import java.math.BigDecimal;
 import java.util.Random;

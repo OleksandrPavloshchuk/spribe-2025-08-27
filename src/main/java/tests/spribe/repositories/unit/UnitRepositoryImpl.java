@@ -9,7 +9,7 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 import tests.spribe.dto.unit.*;
-import tests.spribe.services.unit.UnitType;
+import tests.spribe.dto.unit.UnitType;
 
 import java.math.BigDecimal;
 import java.sql.ResultSet;

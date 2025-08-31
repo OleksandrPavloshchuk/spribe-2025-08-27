@@ -1,4 +1,4 @@
-package tests.spribe.services.unit;
+package tests.spribe.dto.unit;
 
 public enum UnitType {
     HOME, FLAT, APARTMENTS
