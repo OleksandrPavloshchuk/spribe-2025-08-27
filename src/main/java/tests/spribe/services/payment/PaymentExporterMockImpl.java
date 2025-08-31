@@ -7,6 +7,9 @@ import tests.spribe.dto.payment.ExportPaymentRequest;
 /**
  * Temporary solution for test.
  * It will be substituted by real connector to external system in "production" application.
+ *
+ * It is not going to be covered by tests, because in "production" application
+ * I will capture argument in mock of external service client.
  */
 
 @Service

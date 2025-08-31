@@ -10,7 +10,6 @@ import tests.spribe.repositories.unit.UnitRepository;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -30,11 +29,9 @@ public class AmountCalculator {
     }
 
     private BigDecimal calculateAmount(GetBookingResponse resp) {
-        final BigDecimal price = unitRepository.getUnitPrice(resp.getUnitName());
-        final Date dateStarted = resp.getStarted();
-        final Date dateEnded = resp.getEnded();
-        final long diffInMillis = dateEnded.getTime() - dateStarted.getTime();
+        final long diffInMillis = resp.getEnded().getTime() - resp.getStarted().getTime();
         final BigDecimal diffInDays = BigDecimal.valueOf(TimeUnit.MILLISECONDS.toDays(diffInMillis));
+        final BigDecimal price = unitRepository.getUnitPrice(resp.getUnitName());
         return price
                 .multiply(diffInDays)
                 .multiply(BigDecimal.valueOf(100 + tollPercent))

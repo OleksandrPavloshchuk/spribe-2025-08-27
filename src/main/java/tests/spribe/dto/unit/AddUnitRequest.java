@@ -21,7 +21,7 @@ public class AddUnitRequest {
     private int floor;
     @Schema(description = "count of rooms in unit")
     private int roomsCount;
-    // TODO use dedicated enum with custom deserializer here
+    // TODO use dedicated enum with custom deserializer here ("" -> null)
     @Schema(description = "type of unit")
     private String type;
     @Schema(description = "daily price of unit")
