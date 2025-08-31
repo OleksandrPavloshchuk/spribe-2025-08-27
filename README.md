@@ -1,7 +1,7 @@
 # Test task for SPRIBE
 **Author: Oleksandr Pavloshchuk**<br>  
 _Started: August 27, 2025_<br>
-_Finished: in progress_<br>
+_Finished: August 31, 2025_<br>
 
 See code comments for details on design decisions.
 
